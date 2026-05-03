@@ -132,12 +132,22 @@ class Game:
         # 处理玩家输入
         self._handle_player_input()
         
+        # 保存玩家移动前的位置
+        old_high_x = self.high_freq_player.rect.x
+        old_low_x = self.low_freq_player.rect.x
+        
         # 更新玩家
         wall_rects = self.level.get_wall_rects()
         thin_wall_rects = self.level.get_thin_wall_rects()
         
         self.high_freq_player.update(wall_rects, thin_wall_rects, self.level)
         self.low_freq_player.update(wall_rects, thin_wall_rects, self.level)
+        
+        # 检查玩家之间的踩踏/搭载
+        self._check_player_collision()
+        
+        # 处理搭载移动（下方玩家移动时，上方玩家也跟着移动）
+        self._handle_carriage_movement(old_high_x, old_low_x)
         
         # 更新关卡元素
         self.level.update()
@@ -245,6 +255,77 @@ class Game:
                 self.state = "level_complete"
         else:
             self.complete_timer = 0
+    
+    def _check_player_collision(self):
+        """检查玩家之间的碰撞，处理踩踏/搭载关系"""
+        p1 = self.high_freq_player
+        p2 = self.low_freq_player
+        
+        # 清除之前的搭载关系（如果玩家不再接触）
+        if p1.carrying:
+            # 检查是否还在搭载范围内
+            if not self._is_above_player(p1.carrying, p1):
+                p1.carrying.riding = None
+                p1.carrying.carried_by = None
+                p1.carrying = None
+        
+        if p2.carrying:
+            if not self._is_above_player(p2.carrying, p2):
+                p2.carrying.riding = None
+                p2.carrying.carried_by = None
+                p2.carrying = None
+        
+        # 检查新的碰撞
+        if p1.rect.colliderect(p2.rect):
+            # 检查垂直方向的位置关系
+            if self._is_above_player(p1, p2) and p1.velocity_y >= 0:
+                # p1 在 p2 上方且正在下落 - p1 站在 p2 身上
+                if p2.carrying is None and p1.riding is None:
+                    p1.rect.bottom = p2.rect.top
+                    p1.velocity_y = 0
+                    p1.on_ground = True
+                    p1.riding = True
+                    p1.carried_by = p2
+                    p2.carrying = p1
+            
+            elif self._is_above_player(p2, p1) and p2.velocity_y >= 0:
+                # p2 在 p1 上方且正在下落 - p2 站在 p1 身上
+                if p1.carrying is None and p2.riding is None:
+                    p2.rect.bottom = p1.rect.top
+                    p2.velocity_y = 0
+                    p2.on_ground = True
+                    p2.riding = True
+                    p2.carried_by = p1
+                    p1.carrying = p2
+    
+    def _is_above_player(self, player_above, player_below):
+        """检查一个玩家是否在另一个玩家上方"""
+        # 检查垂直位置和水平重叠
+        vertical_check = player_above.rect.bottom <= player_below.rect.centery + 10
+        horizontal_overlap = (player_above.rect.right > player_below.rect.left and 
+                             player_above.rect.left < player_below.rect.right)
+        return vertical_check and horizontal_overlap
+    
+    def _handle_carriage_movement(self, old_high_x, old_low_x):
+        """处理搭载移动 - 下方玩家移动时，上方玩家也跟着移动"""
+        p1 = self.high_freq_player
+        p2 = self.low_freq_player
+        
+        # 计算玩家的水平位移
+        high_delta = p1.rect.x - old_high_x
+        low_delta = p2.rect.x - old_low_x
+        
+        # 如果 p1 搭载着 p2
+        if p1.carrying == p2:
+            # p1 移动时，p2 也跟着移动（保持在 p1 头顶）
+            p2.rect.x += high_delta
+            p2.rect.bottom = p1.rect.top
+        
+        # 如果 p2 搭载着 p1
+        if p2.carrying == p1:
+            # p2 移动时，p1 也跟着移动（保持在 p2 头顶）
+            p1.rect.x += low_delta
+            p1.rect.bottom = p2.rect.top
     
     def _check_game_over(self):
         """检查游戏是否结束"""

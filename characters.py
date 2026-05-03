@@ -25,6 +25,11 @@ class Player(pygame.sprite.Sprite):
         self.velocity_y = 0
         self.on_ground = False
         
+        # 玩家搭载/踩踏属性
+        self.carrying = None  # 当前搭载的玩家（站在我身上的玩家）
+        self.riding = None    # 当前站在哪个玩家身上
+        self.carried_by = None  # 被谁搭载
+        
         # 波形发射属性
         self.wave_timer = 0
         self.wave_cooldown = 30
@@ -131,7 +136,15 @@ class Player(pygame.sprite.Sprite):
     def jump(self):
         """跳跃"""
         if self.on_ground:
-            self.velocity_y = JUMP_FORCE
+            # 如果正在被搭载，先解除关系
+            if self.riding and self.carried_by:
+                self.carried_by.carrying = None
+                self.riding = False
+                self.carried_by = None
+                # 从另一个玩家身上跳起来可以获得额外的跳跃力
+                self.velocity_y = JUMP_FORCE * 1.2
+            else:
+                self.velocity_y = JUMP_FORCE
             self.on_ground = False
     
     def emit_wave(self, direction):
