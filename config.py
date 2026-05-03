@@ -69,4 +69,30 @@ DIFFICULTIES = {
 
 # 字体设置
 def get_font(size):
+    """获取支持中文的字体"""
+    # 尝试使用系统中文字体
+    chinese_fonts = [
+        "microsoftyahei",      # Windows 微软雅黑
+        "simhei",              # Windows 黑体
+        "simsun",              # Windows 宋体
+        "meiryo",              # Windows Meiryo
+        "pingfang",            # Mac PingFang
+        "hiraginosansgb",      # Mac Hiragino
+        "notosanscjk",         # Noto Sans CJK
+        "wqy-microhei",        # Linux 文泉驿微米黑
+        "wqy-zenhei",          # Linux 文泉驿正黑
+    ]
+    
+    for font_name in chinese_fonts:
+        try:
+            font = pygame.font.SysFont(font_name, size)
+            # 测试是否能渲染中文
+            test_surface = font.render("测试", True, (255, 255, 255))
+            if test_surface.get_width() > 0:
+                return font
+        except:
+            continue
+    
+    # 如果找不到中文字体，使用默认字体并添加警告
+    print("警告: 未找到中文字体，中文可能显示为乱码")
     return pygame.font.Font(None, size)

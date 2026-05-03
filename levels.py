@@ -1,3 +1,4 @@
+import pygame
 from level_elements import Level
 
 
@@ -27,7 +28,7 @@ def create_level_1(difficulty="normal"):
     door1.add_required_switch(switch1)
     
     # 目标位置
-    level.goal_rect = (1050, 240, 60, 60)
+    level.goal_rect = pygame.Rect(1050, 240, 60, 60)
     
     return level
 
@@ -61,7 +62,7 @@ def create_level_2(difficulty="normal"):
     door1.add_required_switch(switch1)
     
     # 目标位置
-    level.goal_rect = (1000, 290, 60, 60)
+    level.goal_rect = pygame.Rect(1000, 290, 60, 60)
     
     return level
 
@@ -96,7 +97,7 @@ def create_level_3(difficulty="normal"):
     door1.add_required_switch(switch1)
     
     # 目标位置
-    level.goal_rect = (1000, 240, 60, 60)
+    level.goal_rect = pygame.Rect(1000, 240, 60, 60)
     
     return level
 
@@ -148,7 +149,7 @@ def create_level_4(difficulty="normal"):
     door3.add_required_switch(switch3)
     
     # 目标位置
-    level.goal_rect = (1070, 140, 60, 60)
+    level.goal_rect = pygame.Rect(1070, 140, 60, 60)
     
     return level
 
@@ -211,7 +212,7 @@ def create_level_5(difficulty="normal"):
     door4.add_required_switch(switch4)
     
     # 目标位置
-    level.goal_rect = (1050, 140, 60, 60)
+    level.goal_rect = pygame.Rect(1050, 140, 60, 60)
     
     return level
 

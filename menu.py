@@ -35,10 +35,19 @@ class Button:
         # 边框
         pygame.draw.rect(surface, WHITE, self.rect, 3, border_radius=10)
         
-        # 文字
-        text_surface = self.font.render(self.text, True, self.text_color)
-        text_rect = text_surface.get_rect(center=self.rect.center)
-        surface.blit(text_surface, text_rect)
+        # 文字 - 支持多行文本
+        lines = self.text.split('\n')
+        total_height = len(lines) * self.font.get_linesize()
+        start_y = self.rect.centery - total_height // 2
+        
+        for i, line in enumerate(lines):
+            if line.strip():
+                text_surface = self.font.render(line, True, self.text_color)
+                text_rect = text_surface.get_rect(
+                    centerx=self.rect.centerx,
+                    y=start_y + i * self.font.get_linesize()
+                )
+                surface.blit(text_surface, text_rect)
     
     def handle_click(self):
         """处理点击"""
@@ -213,26 +222,26 @@ class Menu:
         
         if self.state == "main":
             for btn in self.main_buttons:
-                if btn.rect.collidepoint(mouse_pos):
-                    btn.handle_click()
+                if btn.rect.collidepoint(mouse_pos) and btn.callback:
+                    btn.callback()
         
         elif self.state == "level_select":
             for btn in self.level_buttons:
-                if btn.rect.collidepoint(mouse_pos):
-                    btn.handle_click()
-            if self.level_back_button.rect.collidepoint(mouse_pos):
-                self.level_back_button.handle_click()
+                if btn.rect.collidepoint(mouse_pos) and btn.callback:
+                    btn.callback()
+            if self.level_back_button.rect.collidepoint(mouse_pos) and self.level_back_button.callback:
+                self.level_back_button.callback()
         
         elif self.state == "difficulty_select":
             for btn in self.difficulty_buttons:
-                if btn.rect.collidepoint(mouse_pos):
-                    btn.handle_click()
-            if self.diff_back_button.rect.collidepoint(mouse_pos):
-                self.diff_back_button.handle_click()
+                if btn.rect.collidepoint(mouse_pos) and btn.callback:
+                    btn.callback()
+            if self.diff_back_button.rect.collidepoint(mouse_pos) and self.diff_back_button.callback:
+                self.diff_back_button.callback()
         
         elif self.state == "about":
-            if self.about_back_button.rect.collidepoint(mouse_pos):
-                self.about_back_button.handle_click()
+            if self.about_back_button.rect.collidepoint(mouse_pos) and self.about_back_button.callback:
+                self.about_back_button.callback()
     
     def update(self):
         """更新菜单状态"""
